@@ -82,11 +82,11 @@ export default function LoginPage() {
             minHeight: '240px',
           }}
         >
-          <div style={{ fontSize: '20px', fontWeight: 700, letterSpacing: '-0.02em' }}>
+          <div style={{ fontSize: '20px', fontWeight: 700, letterSpacing: '-0.02em', color: '#FFFFFF' }}>
             MitraAI
           </div>
           <div>
-            <h2 style={{ fontSize: '26px', fontWeight: 700, margin: '0 0 10px', letterSpacing: '-0.02em' }}>
+            <h2 style={{ fontSize: '26px', fontWeight: 700, margin: '0 0 10px', letterSpacing: '-0.02em', color: '#FFFFFF' }}>
               Your calm, attentive AI companion.
             </h2>
             <p style={{ fontSize: '14px', lineHeight: 1.55, color: 'rgba(255,255,255,0.75)', margin: 0 }}>
