@@ -1,0 +1,49 @@
+{
+  "name": "mitra-ai-2",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "predev": "/opt/homebrew/bin/pg_isready -h localhost -p 5433 >/dev/null 2>&1 || ([ -d .pgdata ] && LC_ALL=C /opt/homebrew/bin/pg_ctl -D .pgdata -l .pgdata/postgres.log -o '-p 5433' start) || true",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "ts-node --compiler-options '{\"module\":\"CommonJS\"}' prisma/seed.ts",
+    "db:studio": "prisma studio",
+    "db:generate": "prisma generate"
+  },
+  "prisma": {
+    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^2.17.1",
+    "@mediapipe/tasks-vision": "^1.0.1",
+    "@prisma/client": "^5.22.0",
+    "@types/bcryptjs": "^2.4.6",
+    "bcryptjs": "^2.4.3",
+    "jose": "^5.10.0",
+    "lottie-web": "^5.13.0",
+    "lucide-react": "^1.32.0",
+    "next": "15.4.2",
+    "pg": "^8.15.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "web-push": "^3.6.7",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/pg": "^8.11.14",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
+    "eslint": "^9",
+    "eslint-config-next": "15.4.2",
+    "prisma": "^5.22.0",
+    "tailwindcss": "^4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,237 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+/* ============================================================
+   MITRA AI 2.0 — Global Styles & Design Tokens
+   ============================================================ */
+
+:root {
+  /* Brand colors */
+  --color-primary: #6C63FF;
+  --color-primary-light: #8B85FF;
+  --color-primary-dark: #5549E8;
+  --color-primary-muted: #EEF0FF;
+
+  /* Surfaces */
+  --color-surface: #F9F8FF;
+  --color-surface-2: #F0EFFB;
+  --color-surface-card: #FFFFFF;
+  --color-border: #E5E3F5;
+  --color-border-light: #F0EFFB;
+
+  /* Text */
+  --color-text: #1E1B3A;
+  --color-text-secondary: #6B7280;
+  --color-text-muted: #9CA3AF;
+
+  /* Semantic */
+  --color-success: #10B981;
+  --color-warning: #F59E0B;
+  --color-error: #EF4444;
+  --color-info: #3B82F6;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(108, 99, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px rgba(108, 99, 255, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 8px 24px rgba(108, 99, 255, 0.10), 0 4px 8px rgba(0, 0, 0, 0.06);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Transitions */
+  --transition: 150ms ease;
+  --transition-md: 250ms ease;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --app-bg: #FAF9F6;
+  --onboarding-bg: transparent;
+}
+
+html {
+  font-size: 16px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--app-bg, #FAF9F6);
+  color: #0F172A;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--app-bg, #FAF9F6);
+  color: #0F172A;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+/* ── Mobile Native Viewport & App Shell Strategy ─────────── */
+@media (max-width: 768px) {
+  html {
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--app-bg, #FAF9F6);
+  }
+
+  body {
+    /* position:fixed;inset:0 is the gold standard iOS Safari/PWA viewport lock.
+       It pins body exactly to the physical screen, preventing document-level
+       scroll bounce and ensuring 100% height = visible viewport, not layout viewport. */
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--app-bg, #FAF9F6);
+  }
+
+  /* app-shell fills the fixed body exactly — no extra height units needed */
+  .app-shell {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+  }
+}
+
+/* ── Onboarding Safe-Area / Notch Color Sync ─────────────────
+   When onboarding is active we apply .onboarding-active to <html>.
+   --onboarding-bg is set via JS (useLayoutEffect) before each paint
+   so that the physical notch / safe-area regions always match the
+   current onboarding step color.
+   ──────────────────────────────────────────────────────────── */
+
+/* CSS custom property initialised to transparent so it is inert
+   until the JS side sets it. */
+:root {
+  --onboarding-bg: transparent;
+}
+
+/* When onboarding is active, override html & body backgrounds so
+   that every pixel – including the iOS notch, status-bar safe-area,
+   bottom home-indicator area, and PWA chrome – follows the active
+   step color. !important is intentional: it must beat Tailwind's
+   bg-black utility and the static #000000 rules above. */
+html.onboarding-active,
+html.onboarding-active body {
+  background-color: var(--onboarding-bg) !important;
+}
+
+/* A full-bleed pseudoelement on <html> that sits beneath all content
+   and covers every physical pixel (including safe-area insets that
+   overflow the normal viewport on iOS / PWA standalone mode).        */
+html.onboarding-active::before {
+  content: '';
+  position: fixed;
+  /* Expand outward by the safe-area insets so the swatch reaches
+     the physical screen edges even under the notch & home bar.       */
+  top: calc(-1 * env(safe-area-inset-top, 0px));
+  left: calc(-1 * env(safe-area-inset-left, 0px));
+  right: calc(-1 * env(safe-area-inset-right, 0px));
+  bottom: calc(-1 * env(safe-area-inset-bottom, 0px));
+  /* Extend further than any safe-area value that could ever exist.   */
+  margin: -60px;
+  background-color: var(--onboarding-bg);
+  /* Must be below actual content (z-index -1 relative to stacking
+     context, but the html element has no stacking context itself so
+     this sits beneath <body> while still above the UA chrome).       */
+  z-index: -1;
+  pointer-events: none;
+}
+
+
+
+
+/* ── Typography ─────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+p { margin: 0; }
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition);
+}
+a:hover { color: var(--color-primary-dark); }
+
+/* ── Form elements ──────────────────────────────────────── */
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ── Utility ─────────────────────────────────────────────  */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+/* ── Animations ─────────────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.animate-fadeIn  { animation: fadeIn 0.3s ease forwards; }
+.animate-slideIn { animation: slideIn 0.25s ease forwards; }
+.animate-spin    { animation: spin 0.8s linear infinite; }

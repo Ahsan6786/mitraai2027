@@ -1,0 +1,331 @@
+// MITRA AI 2.0 — Prisma Schema (Prisma 5)
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ──────────────────────────────────────────────────
+
+enum Role {
+  USER
+  COUNSELLOR
+  ADMIN
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum MemoryType {
+  FACT
+  PERSONAL_FACT
+  PREFERENCE
+  INTEREST
+  GOAL
+  HABIT
+  IMPORTANT_EVENT
+  RELATIONSHIP_CONTEXT
+  COMMUNICATION_PREFERENCE
+  EMOTIONAL_PATTERN
+  EMOTIONAL_INSIGHT
+  OTHER
+}
+
+enum EmotionType {
+  SADNESS
+  ANXIETY
+  STRESS
+  FRUSTRATION
+  ANGER
+  FEAR
+  LONELINESS
+  OVERWHELM
+  BURNOUT
+  JOY
+  EXCITEMENT
+  CALM
+  RELIEF
+  CONFUSION
+  NEUTRAL
+}
+
+enum EmotionIntensity {
+  LOW
+  MODERATE
+  HIGH
+}
+
+// ── Users ──────────────────────────────────────────────────
+
+model User {
+  id              String           @id @default(uuid()) @db.Uuid
+  email           String           @unique @db.VarChar(255)
+  passwordHash    String           @map("password_hash") @db.Text
+  role            Role             @default(USER)
+  isActive        Boolean          @default(true) @map("is_active")
+  emailVerified   Boolean          @default(false) @map("email_verified")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  profile                UserProfile?
+  conversations          Conversation[]
+  messages               Message[]
+  memories               Memory[]
+  emotionalEvents        EmotionalEvent[]
+  pushSubscriptions      PushSubscription[]
+  notificationPreference NotificationPreference?
+  wellnessJourneys       QuitJourney[]
+  dailyCheckIns          DailyCheckIn[]
+  milestones             UserMilestone[]
+
+  @@map("users")
+}
+
+// ── User Profiles ──────────────────────────────────────────
+
+model UserProfile {
+  userId            String    @id @map("user_id") @db.Uuid
+  displayName       String?   @map("display_name") @db.VarChar(100)
+  avatarUrl         String?   @map("avatar_url") @db.Text
+  preferredLanguage String    @default("en") @map("preferred_language") @db.VarChar(10)
+  companionName     String    @default("Mitra") @map("companion_name") @db.VarChar(50)
+  
+  // Additive wellness & onboarding fields
+  onboardingCompleted   Boolean   @default(false) @map("onboarding_completed")
+  onboardingCompletedAt DateTime? @map("onboarding_completed_at") @db.Timestamptz
+  ageRange              String?   @map("age_range") @db.VarChar(50)
+  gender                String?   @db.VarChar(50)
+  currentMood           String?   @map("current_mood") @db.VarChar(50)
+  primaryGoal           String?   @map("primary_goal") @db.VarChar(100)
+  wellnessGoals         String[]  @default([]) @map("wellness_goals")
+  challenges            String[]  @default([])
+  secondaryGoals        String[]  @default([]) @map("secondary_goals")
+  checkInFrequency      String?   @default("balanced") @map("check_in_frequency") @db.VarChar(50)
+  motivation            String?   @db.Text
+
+  // Mental wellness, Confidence, Focus, Sleep, & Personal Growth fields
+  wellnessAreas         String[]  @default([]) @map("wellness_areas")
+  stressLevel           String?   @map("stress_level") @db.VarChar(50)
+  confidenceLevel       String?   @map("confidence_level") @db.VarChar(50)
+  focusLevel            String?   @map("focus_level") @db.VarChar(50)
+  sleepQuality          String?   @map("sleep_quality") @db.VarChar(50)
+  motivationLevel       String?   @map("motivation_level") @db.VarChar(50)
+  biggestChallenge      String?   @map("biggest_challenge") @db.VarChar(200)
+  desiredChange         String?   @map("desired_change") @db.Text
+  onboardingResponses   Json?     @map("onboarding_responses")
+  recommendedJourney    String?   @map("recommended_journey") @db.VarChar(100)
+
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+// ── Conversations ──────────────────────────────────────────
+
+model Conversation {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @map("user_id") @db.Uuid
+  title           String           @default("New Conversation") @db.VarChar(200)
+  summary         String?          @db.Text
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  lastMessageAt   DateTime         @default(now()) @map("last_message_at") @db.Timestamptz
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages        Message[]
+  emotionalEvents EmotionalEvent[]
+
+  @@index([userId])
+  @@index([lastMessageAt(sort: Desc)])
+  @@map("conversations")
+}
+
+// ── Messages ───────────────────────────────────────────────
+
+model Message {
+  id             String       @id @default(uuid()) @db.Uuid
+  conversationId String       @map("conversation_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  role           MessageRole
+  content        String       @db.Text
+  metadata       Json?
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([conversationId, createdAt(sort: Asc)])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("messages")
+}
+
+// ── Memories (Long-Term User Understanding) ─────────────────
+
+model Memory {
+  id                   String     @id @default(uuid()) @db.Uuid
+  userId               String     @map("user_id") @db.Uuid
+  memoryType           MemoryType @default(PERSONAL_FACT) @map("memory_type")
+  content              String     @db.Text
+  importance           Int        @default(1)
+  confidence           Float      @default(1.0)
+  sourceConversationId String?    @map("source_conversation_id") @db.Uuid
+  metadata             Json?
+  createdAt            DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt            DateTime   @updatedAt @map("updated_at") @db.Timestamptz
+  lastUsedAt           DateTime?  @map("last_used_at") @db.Timestamptz
+
+  user                 User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, memoryType])
+  @@index([userId, importance(sort: Desc)])
+  @@map("memories")
+}
+
+// ── Structured Emotional Events ────────────────────────────
+
+model EmotionalEvent {
+  id               String           @id @default(uuid()) @db.Uuid
+  userId           String           @map("user_id") @db.Uuid
+  conversationId   String?          @map("conversation_id") @db.Uuid
+  emotion          EmotionType      @default(NEUTRAL)
+  intensity        EmotionIntensity @default(MODERATE)
+  triggerContext   String           @map("trigger_context") @db.Text
+  confidence       Float            @default(0.8)
+  isImportant      Boolean          @default(true) @map("is_important")
+  lastReferencedAt DateTime?        @map("last_referenced_at") @db.Timestamptz
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation     Conversation?    @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, isImportant])
+  @@map("emotional_events")
+}
+
+// ── Web Push Subscriptions ─────────────────────────────────
+
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  endpoint  String   @unique @db.Text
+  p256dh    String   @db.Text
+  auth      String   @db.Text
+  userAgent String?  @map("user_agent") @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+// ── Notification Preferences ───────────────────────────────
+
+model NotificationPreference {
+  userId                String   @id @map("user_id") @db.Uuid
+  enabled               Boolean  @default(true)
+  wellnessReminders     Boolean  @default(true) @map("wellness_reminders")
+  moodCheckins          Boolean  @default(true) @map("mood_checkins")
+  journalReminders      Boolean  @default(true) @map("journal_reminders")
+  personalizedReminders Boolean  @default(true) @map("personalized_reminders")
+  accountNotifications  Boolean  @default(true) @map("account_notifications")
+  reminderTime          String   @default("09:00") @map("reminder_time") @db.VarChar(10)
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+// ── Quit & Habit Journeys (Smoking, Pornography, Discipline) 
+
+model QuitJourney {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @map("user_id") @db.Uuid
+  journeyType     String           @map("journey_type") @db.VarChar(50) // smoking, pornography, discipline, meditation, sleep, etc.
+  title           String           @default("Quit Journey") @db.VarChar(100)
+  reason          String?          @db.Text
+  targetDays      Int?             @map("target_days")
+  startedAt       DateTime         @default(now()) @map("started_at") @db.Timestamptz
+  currentStreak   Int              @default(0) @map("current_streak")
+  longestStreak   Int              @default(0) @map("longest_streak")
+  successfulDays  Int              @default(0) @map("successful_days")
+  resetCount      Int              @default(0) @map("reset_count")
+  lastCheckInAt   DateTime?        @map("last_check_in_at") @db.Timestamptz
+  lastResetAt     DateTime?        @map("last_reset_at") @db.Timestamptz
+  isActive        Boolean          @default(true) @map("is_active")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  checkIns        DailyCheckIn[]
+  milestones      UserMilestone[]
+
+  @@index([userId])
+  @@index([userId, journeyType])
+  @@map("quit_journeys")
+}
+
+// ── Daily Wellness & Habit Check-Ins ───────────────────────
+
+model DailyCheckIn {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @map("user_id") @db.Uuid
+  journeyId       String?          @map("journey_id") @db.Uuid
+  checkInDate     String           @map("check_in_date") @db.VarChar(10) // YYYY-MM-DD
+  mood            String?          @db.VarChar(50)
+  energy          String?          @db.VarChar(50)
+  stress          String?          @db.VarChar(50)
+  status          String           @default("COMPLETED") @db.VarChar(50) // COMPLETED, STRUGGLED, RELAPSED, MISSED
+  notes           String?          @db.Text
+  metadata        Json?
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  journey         QuitJourney?     @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, journeyId, checkInDate])
+  @@index([userId])
+  @@index([userId, checkInDate])
+  @@map("daily_check_ins")
+}
+
+// ── User Milestone Achievements ─────────────────────────────
+
+model UserMilestone {
+  id              String           @id @default(uuid()) @db.Uuid
+  userId          String           @map("user_id") @db.Uuid
+  journeyId       String?          @map("journey_id") @db.Uuid
+  milestoneKey    String           @map("milestone_key") @db.VarChar(100) // e.g. smoking_day_1, streak_day_7, checkin_day_30
+  milestoneType   String           @map("milestone_type") @db.VarChar(50) // STREAK, CHECKIN, JOURNEY
+  daysRequired    Int              @map("days_required")
+  title           String           @db.VarChar(100)
+  description     String?          @db.Text
+  achievedAt      DateTime         @default(now()) @map("achieved_at") @db.Timestamptz
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  journey         QuitJourney?     @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, milestoneKey])
+  @@index([userId])
+  @@map("user_milestones")
+}
